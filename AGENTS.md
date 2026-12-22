@@ -47,7 +47,7 @@ Node version is in `.nvmrc`; pnpm version is pinned via `packageManager`.
 - `capacitor.config.{json,ts,js,mjs}` in a consumer project is **generated** and git-ignored. It is self-contained (no imports from `.nuxt/`) so the Capacitor CLI works on a fresh checkout. Never hand-edit it.
 - Keep logic that can be pure in `layer/utils/` and cover it in `test/`; the module file should stay thin glue.
 - Dev mode injects `server.url` (devServer URL); production strips it. `webDir` is `.output/public`.
-- `layer/package.json` `dependencies` are what every consumer installs: add only what layer code imports. `@capacitor/cli` and `nuxt` are peers.
+- `layer/package.json` `dependencies` are what every consumer installs: add only what layer code imports. `@capacitor/cli`, `@capacitor/core` and `nuxt` are peers. Capacitor 8 and 9 are both supported, so keep both in the peer range.
 - After changing module options or dependencies, run `pnpm dev:prepare` to regenerate types.
 
 ## Code style
