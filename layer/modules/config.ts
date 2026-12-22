@@ -13,6 +13,7 @@ import {
   writeCapacitorConfig,
   type CapacitorConfigOutput,
 } from '../utils/capacitor'
+import { getListenerUrls, pickDevServerUrl } from '../utils/devServer'
 import { patchElectronPackageJson } from '../utils/electron'
 
 type CapConfig = CapacitorConfig & {
@@ -57,16 +58,6 @@ export default defineNuxtModule<NuxtCapacitorOptions>({
   async setup(_options, nuxt) {
     const logger = consola.create({ defaults: { tag: name } })
 
-    if (nuxt.options.dev) {
-      const devHost = nuxt.options.devServer.host
-      if (!devHost) {
-        logger.warn('devServer.host is not set. This may cause issues with Capacitor. set with --host=0.0.0.0')
-      }
-      else if (devHost !== '0.0.0.0') {
-        logger.warn('devServer.host is not set to 0.0.0.0. This may cause issues with Capacitor. Set with --host=0.0.0.0')
-      }
-    }
-
     const thisModuleDir = join(createResolver(import.meta.url).resolve('.'), '..')
     const rootDir = nuxt.options.rootDir
     const distPath = '.output/public'
@@ -84,8 +75,9 @@ export default defineNuxtModule<NuxtCapacitorOptions>({
     nuxt.options.capacitor = defu(nuxt.options.capacitor, _options)
 
     // Inject dev server
+    const hasCustomServerUrl = !!nuxt.options.capacitor.config?.server?.url
     if (nuxt.options.dev) {
-      logger.info('Using devServer.url for capacitor server config.')
+      logger.info('Using the dev server URL for capacitor server config.')
       nuxt.options.capacitor.config = defu(nuxt.options.capacitor.config, {
         server: {
           url: nuxt.options.devServer.url,
@@ -128,6 +120,22 @@ export default defineNuxtModule<NuxtCapacitorOptions>({
         logger.warn(`Found ${conflicts.join(', ')} next to the generated ${resolveConfigFileName(output!)}. Capacitor will pick only one of them, remove the extra file(s).`)
       }
       writeCapacitorConfig(rootDir, output!, config as CapacitorConfig)
+
+      // The host and port are only final once the dev server listens (before `build:done`, which syncs).
+      if (nuxt.options.dev && !hasCustomServerUrl) {
+        nuxt.hook('listen', async (_server: unknown, listener: unknown) => {
+          const urls = await getListenerUrls(listener)
+          if (urls.length && urls.every(({ type }) => type === 'local')) {
+            logger.warn('The dev server is only reachable from this machine, so physical devices cannot connect. Expose it with --host=0.0.0.0')
+          }
+          const url = pickDevServerUrl(urls)
+          const capacitorConfig = nuxt.options.capacitor.config
+          if (!url || !capacitorConfig?.server) return
+          capacitorConfig.server.url = url
+          writeCapacitorConfig(rootDir, nuxt.options.capacitor.output!, capacitorConfig as CapacitorConfig)
+          logger.info(`Capacitor server.url is ${url}`)
+        })
+      }
     }
 
     await nuxt.callHook('nuxt-capacitor:config', nuxt.options.capacitor)
