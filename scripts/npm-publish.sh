@@ -21,4 +21,5 @@ cp "$root/README.md" "$layer/README.md"
 
 (cd "$layer" && pnpm pack --pack-destination "$tmp_dir")
 
-npm publish "$tmp_dir"/*.tgz --access public --loglevel verbose
+# Maintenance branch: publish under its own dist-tag so `latest` stays on the newest major.
+npm publish "$tmp_dir"/*.tgz --access public --tag latest-0.3 --loglevel verbose
