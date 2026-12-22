@@ -16,9 +16,21 @@ generation - so you can focus on building, not configuring.
 - [How It Works](#how-it-works)
 - [Setting Up Mobile Platforms](#setting-up-mobile-platforms)
 - [Workflow](#workflow)
+- [Upgrading to Capacitor 9](#upgrading-to-capacitor-9)
 - [Config Reference](#config-reference)
 
 ## Prerequisites
+
+The module supports Capacitor 8 (`^8.5.3`) and Capacitor 9. Keep all `@capacitor/*` packages in your project on the same major version.
+
+|                   | Capacitor 8 | Capacitor 9 |
+|-------------------|-------------|-------------|
+| Node.js           | 22+         | 24+         |
+| Xcode             | 26+         | 27+         |
+| iOS target        | 15+         | 16+         |
+| Android `minSdk`  | 24          | 26          |
+
+Moving an existing app from 8 to 9? See [Upgrading to Capacitor 9](#upgrading-to-capacitor-9).
 
 Before using this module, make sure you have the following installed in your project:
 
@@ -160,6 +172,8 @@ export default defineNuxtConfig({
 ```
 
 If a config file in another format already exists, the module warns because Capacitor only picks one of them.
+>NOTE: `js` needs Capacitor 9. The Capacitor 8 CLI does not read the default export of an ES module config; use `json` or `ts` there.
+
 >NOTE: Electron (`@capacitor-community/electron`) may only read the `json` format.
 
 ## Setting Up Mobile Platforms
@@ -196,11 +210,20 @@ npx cap run ios
 npx cap run android
 ```
 
-Pass `--live-reload` to enable Nuxt HMR on device:
+To pass the dev server URL yourself, for Nuxt HMR on a device, use `--url` (Capacitor 9):
 
 ```bash
-npx cap run ios --live-reload
-npx cap run android --live-reload
+npx cap run ios --url http://192.168.1.10:3000
+npx cap run android --url http://192.168.1.10:3000
+```
+
+On Android 17 and newer, prefer `--url` during development: it also grants the local network permission the app needs to reach
+your dev server.
+
+Capacitor 8 uses `--live-reload` with `--host` and `--port` instead:
+
+```bash
+npx cap run ios --live-reload --host 192.168.1.10 --port 3000
 ```
 
 Or open the native IDE directly for more control:
@@ -209,6 +232,21 @@ Or open the native IDE directly for more control:
 npx cap open ios     # Opens Xcode
 npx cap open android # Opens Android Studio
 ```
+
+---
+
+## Upgrading to Capacitor 9
+
+The module needs no configuration changes. In your app:
+
+1. Use Node.js 24 or newer.
+2. Check that your Capacitor plugins have a release for 9.
+3. Update the CLI with `pnpm add -D @capacitor/cli@^9`, then run `npx cap migrate`. It updates the other `@capacitor/*` packages and
+   the native projects.
+4. Run `npx cap sync`.
+5. Replace `cap run --live-reload` in your scripts with `cap run --url <dev server url>`.
+
+Read the [official upgrade guide](https://capacitorjs.com/docs/updating/9-0) for the native changes.
 
 ---
 

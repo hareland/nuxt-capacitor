@@ -18,14 +18,14 @@
     "README.md"
   ],
   "dependencies": {
-    "@capacitor/core": "^8.5.3",
     "@nuxt/kit": "^4.6.2",
     "consola": "^3.4.2",
     "defu": "^6.1.7",
     "pkg-types": "^2.4.0"
   },
   "peerDependencies": {
-    "@capacitor/cli": "^8.5.3",
+    "@capacitor/cli": "^8.5.3 || ^9.0.0",
+    "@capacitor/core": "^8.5.3 || ^9.0.0",
     "nuxt": "^4.6.2"
   }
 }
