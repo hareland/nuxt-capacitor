@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.3.4](https://github.com/hareland/nuxt-capacitor/compare/v0.3.3...v0.3.4) (2026-12-22)
+
+### Bug Fixes
+
+* use the real dev server address ([e427efc](https://github.com/hareland/nuxt-capacitor/commit/e427efcc431ab72b54cd96e3de0c82a5671efdde))
+
 ## [0.3.3](https://github.com/hareland/nuxt-capacitor/compare/v0.3.2...v0.3.3) (2026-10-26)
 
 ### Bug Fixes
