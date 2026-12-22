@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.0](https://github.com/hareland/nuxt-capacitor/compare/v0.3.3...v1.0.0) (2026-12-22)
+
+### Features
+
+* **starters:** upgrade to Capacitor 9 ([13bb942](https://github.com/hareland/nuxt-capacitor/commit/13bb9424d56bdf60108c0340e6c3913ccdffd181))
+* support Capacitor 9 alongside Capacitor 8 ([59cee6a](https://github.com/hareland/nuxt-capacitor/commit/59cee6a96fae7707883c68a9827be65d366a37e3))
+
 ## [0.3.3](https://github.com/hareland/nuxt-capacitor/compare/v0.3.2...v0.3.3) (2026-10-26)
 
 ### Bug Fixes
