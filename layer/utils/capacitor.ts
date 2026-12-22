@@ -4,13 +4,12 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 
 const name = 'nuxt-capacitor'
 
-export type CapacitorConfigOutput = 'json' | 'ts' | 'js' | 'mjs'
+export type CapacitorConfigOutput = 'json' | 'ts' | 'js'
 
 const outputFiles: Record<CapacitorConfigOutput, string> = {
   json: 'capacitor.config.json',
   ts: 'capacitor.config.ts',
   js: 'capacitor.config.js',
-  mjs: 'capacitor.config.mjs',
 }
 
 export const capacitorConfigFiles = Object.values(outputFiles)
@@ -21,6 +20,26 @@ export const resolveConfigFileName = (output: CapacitorConfigOutput): string => 
     throw new Error(`[${name}] Unknown capacitor "output" "${output}". Use one of: ${Object.keys(outputFiles).join(', ')}.`)
   }
   return file
+}
+
+/**
+ * Checks `output` against what the installed Capacitor CLI can read.
+ * The CLI never looks for `capacitor.config.mjs`, so that former option falls back to `json`.
+ */
+export const checkConfigOutput = (output: string, cliVersion?: string): { output: CapacitorConfigOutput, warning?: string } => {
+  if (output === 'mjs') {
+    return {
+      output: 'json',
+      warning: `"output: 'mjs'" is no longer supported because Capacitor does not read capacitor.config.mjs. Using 'json' instead, set "output" to 'json', 'ts' or 'js'.`,
+    }
+  }
+  if (output === 'js' && cliVersion && Number.parseInt(cliVersion) < 9) {
+    return {
+      output,
+      warning: `"output: 'js'" needs @capacitor/cli 9, version ${cliVersion} ignores the generated config. Use 'json' or 'ts' instead.`,
+    }
+  }
+  return { output: output as CapacitorConfigOutput }
 }
 
 /** Config files in the project root that Capacitor could pick up instead of the generated one. */
@@ -47,7 +66,6 @@ export const renderCapacitorConfig = (output: CapacitorConfigOutput, config: Cap
         ``,
       ].join('\n')
     case 'js':
-    case 'mjs':
       return [
         `// ${header}`,
         `/** @type {import('@capacitor/cli').CapacitorConfig} */`,
