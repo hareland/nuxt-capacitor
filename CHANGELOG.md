@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.0.1](https://github.com/hareland/nuxt-capacitor/compare/v1.0.0...v1.0.1) (2026-12-22)
+
+### Bug Fixes
+
+* use the real dev server address and handle unreadable config formats ([2bc386e](https://github.com/hareland/nuxt-capacitor/commit/2bc386eea41fc6b62b65cf226b2594f0b5087fe6))
+
 ## [1.0.0](https://github.com/hareland/nuxt-capacitor/compare/v0.3.3...v1.0.0) (2026-12-22)
 
 ### Features
