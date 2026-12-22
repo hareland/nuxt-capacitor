@@ -161,7 +161,6 @@ Choose the format with `output`:
 | `json` (default)  | `capacitor.config.json` |
 | `ts`              | `capacitor.config.ts`   |
 | `js`              | `capacitor.config.js`   |
-| `mjs`             | `capacitor.config.mjs`  |
 
 ```ts
 export default defineNuxtConfig({
@@ -172,6 +171,7 @@ export default defineNuxtConfig({
 ```
 
 If a config file in another format already exists, the module warns because Capacitor only picks one of them.
+
 >NOTE: `js` needs Capacitor 9. The Capacitor 8 CLI does not read the default export of an ES module config; use `json` or `ts` there.
 
 >NOTE: Electron (`@capacitor-community/electron`) may only read the `json` format.
@@ -209,6 +209,9 @@ pnpm dev --host=0.0.0.0
 npx cap run ios
 npx cap run android
 ```
+
+With `--host=0.0.0.0` the generated config points to your machine's network address, the same one Nuxt prints. If that picks the
+wrong network (a VPN, for example), set `capacitor.config.server.url` yourself.
 
 To pass the dev server URL yourself, for Nuxt HMR on a device, use `--url` (Capacitor 9):
 
@@ -254,7 +257,7 @@ Read the [official upgrade guide](https://capacitorjs.com/docs/updating/9-0) for
 
 | Option     | Type              | Default   | Description                                                                                                 |
 |------------|-------------------|-----------|-------------------------------------------------------------------------------------------------------------|
-| `output`   | `'json' \| 'ts' \| 'js' \| 'mjs'` | `'json'` | Format of the generated Capacitor config file                                                               |
+| `output`   | `'json' \| 'ts' \| 'js'` | `'json'` | Format of the generated Capacitor config file                                                               |
 | `autoSync` | `boolean`         | `true`    | Runs `nuxt generate` + `npx cap sync` automatically on dev start and after production builds                |
 | `config`   | `CapacitorConfig` | See below | Passed directly to Capacitor - supports all [Capacitor config options](https://capacitorjs.com/docs/config) |
 
@@ -267,7 +270,7 @@ export default {
   webDir: '.output/public', // auto-set from Nuxt output dir
   // In dev mode, also injects:
   server: {
-    url: '<devServer.url>',
+    url: '<dev server URL>',
     cleartext: true,
   }
 }
